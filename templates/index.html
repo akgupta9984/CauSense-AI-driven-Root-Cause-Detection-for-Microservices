@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CauSense Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            margin-top: 40px;
+        }
+
+        .card {
+            margin: 30px auto;
+            padding: 20px;
+            width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .normal {
+            color: green;
+        }
+
+        .anomaly {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 CauSense - Live Root Cause Analysis</h1>
+
+<div class="card">
+    <h2>Status: <span id="status">Loading...</span></h2>
+    <h3>Root Cause: <span id="root">-</span></h3>
+</div>
+
+<div class="card">
+    <p>Latency: <span id="latency">-</span></p>
+    <p>Error Rate: <span id="error">-</span></p>
+    <p>CPU Usage: <span id="cpu">-</span></p>
+    <p>Memory Usage: <span id="memory">-</span></p>
+    <p>Request Count: <span id="req">-</span></p>
+    <p>Response Size: <span id="res">-</span></p>
+</div>
+
+<script>
+async function fetchData() {
+    try {
+        const res = await fetch('/latest');
+        const data = await res.json();
+
+        const statusEl = document.getElementById("status");
+
+        statusEl.innerText = data.status;
+
+        if (data.status === "anomaly") {
+            statusEl.className = "status anomaly";
+        } else {
+            statusEl.className = "status normal";
+        }
+
+        document.getElementById("root").innerText = data.root_cause;
+
+        document.getElementById("latency").innerText = data.data.latency;
+        document.getElementById("error").innerText = data.data.error_rate;
+        document.getElementById("cpu").innerText = data.data.cpu_usage;
+        document.getElementById("memory").innerText = data.data.memory_usage;
+        document.getElementById("req").innerText = data.data.request_count;
+        document.getElementById("res").innerText = data.data.response_size;
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// refresh every 3 seconds
+setInterval(fetchData, 3000);
+
+// initial load
+fetchData();
+</script>
+
+</body>
+</html>
